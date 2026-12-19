@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>그림 연말정산 스튜디오 | Art Summary Maker</title>
+  <meta name="description" content="12개월 그림을 한 장으로 모으거나, X 모바일 슬라이드용 4분기 세로 파노라마(Q1~Q4)로 분할 저장할 수 있는 그림 연말정산 웹 스튜디오입니다.">
+
+  <!-- Open Graph (카카오톡, 디스코드, 노션, 일반 SNS 미리보기) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="그림 연말정산 스튜디오">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="2026 그림 연말정산 스튜디오">
+  <meta property="og:description" content="1~12월 작품 배치·확대·이동, 템플릿·색상 커스텀, X 4분기 슬라이드 4분할 PNG 저장까지 한 번에.">
+  <meta property="og:url" content="https://rainbowl-d.github.io/artSummary/">
+  <meta property="og:image" content="https://rainbowl-d.github.io/artSummary/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="2026 그림 연말정산 스튜디오 미리보기 화면">
+
+  <!-- X (Twitter) Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2026 그림 연말정산 스튜디오">
+  <meta name="twitter:description" content="12개월 그림 연말정산 & X 4분기 세로 파노라마 4분할 저장 데모">
+  <meta name="twitter:image" content="https://rainbowl-d.github.io/artSummary/og-cover.png">
+  <meta name="twitter:image:alt" content="12개월 슬롯과 4분기 파노라마 템플릿이 적용된 연말정산 보드">
+
+  <!-- 파비콘 (선택) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Pretendard, Noto Sans KR, Noto Serif KR, Space Grotesk, JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 커스텀 폰트 및 기본 스타일 */
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .font-serif-kr { font-family: 'Noto Serif KR', serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .font-grotesk { font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif; }
+
+    /* 스크롤바 커스텀 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* 슬롯 드래그 앤 드롭 및 커서 */
+    .slot-has-image { cursor: grab; touch-action: none; }
+    .slot-has-image:active { cursor: grabbing; }
+    .slot-drag-over {
+      outline: 3px dashed #3b82f6 !important;
+      outline-offset: -3px;
+      background-color: rgba(59, 130, 246, 0.1) !important;
+    }
+
+    /* 컬러 피커 스타일링 */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0,0,0,0.1); border-radius: 10px; }
+
+    /* 웹 UI 템플릿용 도트 배경 패턴 */
+    .bg-dot-pattern {
+      background-image: radial-gradient(currentColor 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* 레인지 슬라이더 커스텀 */
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+
+    /* 토스트 알림 애니메이션 */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-animate {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- 좌측 컨트롤 패널 (설정 사이드바) -->
+  <aside class="w-full lg:w-[360px] xl:w-[390px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-shrink-0 flex flex-col lg:h-screen lg:sticky lg:top-0 z-30 shadow-sm">
+    <!-- 사이드바 헤더 -->
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-white">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-sm font-bold">🎨</span>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900">그림 연말정산</h1>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">12개월의 작품을 한 장의 이미지로 정리하세요</p>
+      </div>
+      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100">2026</span>
+    </div>
+
+    <!-- 스크롤 가능한 설정 영역 -->
+    <div class="p-5 space-y-6 overflow-y-auto flex-1">
+
+      <!-- 빠른 작업 버튼 (샘플 채우기 / 전체 비우기) -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <button id="btn-fill-samples" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200/70 transition active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          샘플로 채우기
+        </button>
+        <button id="btn-clear-all" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-bold border border-slate-200 transition active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          전체 비우기
+        </button>
+      </section>
+
+      <!-- 1. 기본 정보 (연도 / 제목 / 작가명) -->
+      <section class="space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <span>01</span> 연도 및 타이틀
+        </h2>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-1">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">연도</label>
+            <input id="input-year" type="text" value="2026" maxlength="8" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">메인 제목</label>
+            <input id="input-title" type="text" value="ART SUMMARY" maxlength="32" placeholder="예: 그림 연말정산" class="w-full px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">작가명 / SNS 아이디 (선택)</label>
+          <input id="input-author" type="text" value="@artist_name" maxlength="40" placeholder="예: @my_art_account" class="w-full px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
+        </div>
+      </section>
+
+      <!-- 2. 디자인 템플릿 선택 -->
+      <section class="space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <span>02</span> 디자인 템플릿
+        </h2>
+        <div id="template-selector" class="grid grid-cols-1 gap-2">
+          <!-- JS로 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 3-P. X 파노라마 전용 옵션 (파노라마 템플릿 선택 시에만 표시) -->
+      <section id="section-pano" class="space-y-3 hidden">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <span>03</span> 파노라마 옵션
+        </h2>
+        <div id="pano-view-wrap">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">미리보기 방식</label>
+          <div id="pano-view-selector" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+        <div id="pano-gap-wrap">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">이미지 간격</label>
+          <div id="pano-gap-selector" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">배경</label>
+          <div id="pano-bg-selector" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+        <p id="pano-note" class="text-[10.5px] leading-relaxed text-slate-400 bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+          분기마다 1080×1440(3:4) 세로형 이미지 1장이 만들어지고, 4장을 가로로 이으면 4320×1440 파노라마가 됩니다. 점선은 이미지가 나뉘는 위치(미리보기 전용)입니다. 계절 그라데이션을 켜면 배경색 설정은 적용되지 않습니다.
+        </p>
+      </section>
+
+      <!-- 3. 비율 및 레이아웃 -->
+      <section id="section-ratio" class="space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <span>03</span> 이미지 비율 & 배치
+        </h2>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">슬롯 비율</label>
+          <div id="ratio-selector" class="grid grid-cols-5 gap-1.5">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">열 × 행 배치</label>
+          <div id="grid-selector" class="grid grid-cols-3 gap-1.5">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 월 표기 방식 -->
+      <section class="space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <span>04</span> 월 표기 방식
+        </h2>
+        <div id="label-selector" class="grid grid-cols-2 gap-2">
+          <!-- JS로 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 5. 색상 커스터마이징 -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span>05</span> 색상 커스터마이징
+          </h2>
+          <button id="btn-reset-colors" type="button" class="text-[11px] text-blue-600 hover:underline font-medium">템플릿 기본색</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <label class="flex flex-col items-center gap-1.5 cursor-pointer">
+            <input id="color-bg" type="color" value="#f8fafc">
+            <span class="text-[11px] font-semibold text-slate-600">배경색</span>
+          </label>
+          <label class="flex flex-col items-center gap-1.5 cursor-pointer">
+            <input id="color-text" type="color" value="#0f172a">
+            <span class="text-[11px] font-semibold text-slate-600">글자색</span>
+          </label>
+          <label class="flex flex-col items-center gap-1.5 cursor-pointer">
+            <input id="color-accent" type="color" value="#2563eb">
+            <span class="text-[11px] font-semibold text-slate-600">강조색</span>
+          </label>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 하단 고정 다운로드 버튼 -->
+    <div class="p-4 border-t border-slate-200 bg-white/95 backdrop-blur">
+      <button id="btn-export-png" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        고해상도 PNG로 저장하기
+      </button>
+
+      <!-- 파노라마 전용 저장 버튼 -->
+      <div id="export-pano" class="hidden space-y-2">
+        <button id="btn-pano-all" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          X 업로드용 4장 한 번에 저장
+        </button>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-pano-q="0" class="py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition active:scale-[0.97]">Q1</button>
+          <button type="button" data-pano-q="1" class="py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition active:scale-[0.97]">Q2</button>
+          <button type="button" data-pano-q="2" class="py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition active:scale-[0.97]">Q3</button>
+          <button type="button" data-pano-q="3" class="py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition active:scale-[0.97]">Q4</button>
+        </div>
+        <button id="btn-pano-full" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition active:scale-[0.98]">
+          전체 파노라마 1장으로 저장 (4320×1440)
+        </button>
+      </div>
+
+      <p id="export-tip" class="text-[11px] text-center text-slate-400 mt-2 leading-relaxed">
+        팁: 이미지를 올린 뒤 드래그로 위치 이동, 휠로 확대/축소하세요
+      </p>
+    </div>
+  </aside>
+
+  <!-- 우측 실시간 미리보기 & 편집 보드 -->
+  <main class="flex-1 min-h-screen flex flex-col items-center justify-start p-4 sm:p-8 lg:p-10 bg-slate-100/90 overflow-y-auto">
+    <!-- 상단 상태 바 -->
+    <div class="w-full max-w-5xl mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-medium">실시간 미리보기</span>
+        <span id="upload-counter" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 font-bold">0 / 12 완료</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-3 text-[11px]">
+        <span>클릭/드롭: 업로드</span>
+        <span>•</span>
+        <span>드래그: 위치 이동</span>
+        <span>•</span>
+        <span>휠/슬라이더: 확대·축소</span>
+      </div>
+    </div>
+
+    <!-- 실제 보드 컨테이너 (템플릿에 따라 스타일이 실시간 변경됨) -->
+    <div id="preview-wrapper" class="w-full max-w-5xl transition-all duration-300">
+      <div id="summary-board" class="w-full rounded-2xl shadow-xl transition-all duration-300 relative overflow-hidden">
+        <!-- JS에서 템플릿에 맞춰 헤더 & 12개 슬롯 그리드 렌더링 -->
+      </div>
+    </div>
+  </main>
+
+  <!-- 숨겨진 파일 인풋 (단일 슬롯 업로드용) -->
+  <input id="hidden-file-input" type="file" accept="image/*" class="hidden">
+
+  <!-- 토스트 메시지 영역 -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- 렌더링용 오프스크린 캔버스 -->
+  <canvas id="export-canvas" class="hidden"></canvas>
+
+  <script>
+    /**
+     * =================================================================
+     * 그림 연말정산 스튜디오 - 상태 및 설정 정의
+     * =================================================================
+     */
+    const TEMPLATES = {
+      panorama: {
+        id: 'panorama',
+        name: 'X 파노라마 (분기별 4장)',
+        desc: '3개월씩 4장이 가로로 이어지는 와이드 연말정산',
+        badge: 'NEW · X',
+        bg: '#f6f1ea',
+        text: '#1e293b',
+        accent: '#e11d48',
+        cardBg: '#ffffff',
+        border: '#e2e8f0'
+      },
+      stagger: {
+        id: 'stagger',
+        name: 'X 스태거 (경계를 넘는 가로 일러스트)',
+        desc: '가로형 일러스트가 이미지 경계를 넘어 이어지는 4장 구성',
+        badge: 'NEW · X',
+        bg: '#f6f2ea',
+        text: '#1f2937',
+        accent: '#6d5efc',
+        cardBg: '#ffffff',
+        border: '#e2e8f0'
+      },
+      minimal: {
+        id: 'minimal',
+        name: '미니멀 갤러리',
+        desc: '깔끔한 여백과 얇은 프레임',
+        bg: '#ffffff',
+        text: '#0f172a',
+        accent: '#64748b',
+        cardBg: '#f8fafc',
+        border: '#e2e8f0'
+      },
+      poster: {
+        id: 'poster',
+        name: '에디토리얼 포스터',
+        desc: '굵은 타이포와 프레임 라인',
+        bg: '#f4efe6',
+        text: '#1c1917',
+        accent: '#dc2626',
+        cardBg: '#e7e0d2',
+        border: '#1c1917'
+      },
+      webui: {
+        id: 'webui',
+        name: '웹 UI 윈도우',
+        desc: '브라우저 타이틀 바와 모던 그리드',
+        bg: '#eef2ff',
+        text: '#1e1b4b',
+        accent: '#4f46e5',
+        cardBg: '#ffffff',
+        border: '#312e81'
+      },
+      polaroid: {
+        id: 'polaroid',
+        name: '폴라로이드 / 필름',
+        desc: '하단 여백과 아날로그 감성',
+        bg: '#e5e5e5',
+        text: '#262626',
+        accent: '#d97706',
+        cardBg: '#ffffff',
+        border: '#d4d4d4'
+      },
+      neon: {
+        id: 'neon',
+        name: '네온 팝 (다크 UI)',
+        desc: '다크 배경과 선명한 포인트 컬러',
+        bg: '#09090b',
+        text: '#f4f4f5',
+        accent: '#22d3ee',
+        cardBg: '#18181b',
+        border: '#27272a'
+      }
+    };
+
+    const RATIOS = [
+      { id: '1:1', label: '1:1', value: 1, sub: '정사각' },
+      { id: '4:3', label: '4:3', value: 4 / 3, sub: '가로' },
+      { id: '16:9', label: '16:9', value: 16 / 9, sub: '와이드' },
+      { id: '3:4', label: '3:4', value: 3 / 4, sub: '세로' },
+      { id: '2:3', label: '2:3', value: 2 / 3, sub: '포스터' }
+    ];
+
+    const GRIDS = [
+      { id: '4x3', cols: 4, rows: 3, label: '4 × 3' },
+      { id: '3x4', cols: 3, rows: 4, label: '3 × 4' },
+      { id: '6x2', cols: 6, rows: 2, label: '6 × 2' }
+    ];
+
+    const LABEL_FORMATS = {
+      num: {
+        id: 'num',
+        name: '숫자 (01 ~ 12)',
+        labels: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+      },
+      en: {
+        id: 'en',
+        name: '영어 (JAN ~ DEC)',
+        labels: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+      },
+      hanja: {
+        id: 'hanja',
+        name: '한자 (一月 ~ 十二月)',
+        labels: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+      },
+      ko: {
+        id: 'ko',
+        name: '한글 (1월 ~ 12월)',
+        labels: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
+      }
+    };
+
+    // 전역 앱 상태
+    const state = {
+      year: '2026',
+      title: 'ART SUMMARY',
+      author: '@artist_name',
+      template: 'minimal',
+      ratio: '1:1',
+      grid: '4x3',
+      labelFormat: 'en',
+      panoView: 'strip',   // 'grid' (2×2) | 'strip' (한 줄)
+      panoGap: 'thin',    // 'seamless' | 'thin' | 'wide'
+      panoBg: 'season',   // 'season' | 'solid'
+      colors: {
+        bg: TEMPLATES.minimal.bg,
+        text: TEMPLATES.minimal.text,
+        accent: TEMPLATES.minimal.accent
+      },
+      // 12개월 슬롯 데이터 (0~11)
+      slots: Array.from({ length: 12 }, () => ({
+        img: null,      // HTMLImageElement
+        src: null,      // dataURL or objectURL
+        zoom: 1,        // 1 ~ 8 (1 = 원본 전체가 보이도록 맞춤)
+        panX: 0,        // 정규화된 오프셋 (-1 ~ 1 비율 개념, 픽셀 보정은 렌더 시 계산)
+        panY: 0
+      }))
+    };
+
+    let activeUploadIndex = null;
+    let dragState = null; // { index, startX, startY, origPanX, origPanY, slotW, slotH }
+
+    /**
+     * =================================================================
+     * 유틸리티 함수 (토스트 알림, 색상 보조)
+     * =================================================================
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      el.className = `${bgClass} text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg toast-animate flex items-center gap-2`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getRatioObj() {
+      return RATIOS.find(r => r.id === state.ratio) || RATIOS[0];
+    }
+
+    function getGridObj() {
+      return GRIDS.find(g => g.id === state.grid) || GRIDS[0];
+    }
+
+    function getMonthLabel(idx) {
+      return LABEL_FORMATS[state.labelFormat].labels[idx];
+    }
+
+    function updateCounter() {
+      const filled = state.slots.filter(s => s.img !== null).length;
+      document.getElementById('upload-counter').textContent = `${filled} / 12 완료`;
+    }
+
+    /**
+     * =================================================================
+     * 컨트롤 패널 UI 렌더링
+     * =================================================================
+     */
+    function renderControls() {
+      // 템플릿 선택 버튼
+      const tplContainer = document.getElementById('template-selector');
+      tplContainer.innerHTML = '';
+      Object.values(TEMPLATES).forEach(tpl => {
+        const isActive = state.template === tpl.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between ${
+          isActive
+            ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600/20'
+            : 'border-slate-200 hover:border-slate-300 bg-white'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 flex items-center justify-center overflow-hidden shadow-inner" style="background:${tpl.bg}">
+              <span class="w-3.5 h-3.5 rounded-full" style="background:${tpl.accent}"></span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">${tpl.name}${tpl.badge ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-rose-500 text-white leading-none">${tpl.badge}</span>` : ''}</div>
+              <div class="text-[10px] text-slate-500">${tpl.desc}</div>
+            </div>
+          </div>
+          ${isActive ? '<span class="w-2 h-2 rounded-full bg-blue-600 mr-1"></span>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+          state.template = tpl.id;
+          state.colors = { bg: tpl.bg, text: tpl.text, accent: tpl.accent };
+          syncColorPickers();
+          renderControls();
+          renderBoard();
+        });
+        tplContainer.appendChild(btn);
+      });
+
+      // 비율 선택
+      const ratioContainer = document.getElementById('ratio-selector');
+      ratioContainer.innerHTML = '';
+      RATIOS.forEach(r => {
+        const isActive = state.ratio === r.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 px-1 rounded-xl border text-center transition ${
+          isActive
+            ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+        }`;
+        btn.innerHTML = `
+          <div class="text-[11px] font-bold leading-none">${r.label}</div>
+          <div class="text-[9px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-400'}">${r.sub}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.ratio = r.id;
+          renderControls();
+          renderBoard();
+        });
+        ratioContainer.appendChild(btn);
+      });
+
+      // 그리드 배치 선택
+      const gridContainer = document.getElementById('grid-selector');
+      gridContainer.innerHTML = '';
+      GRIDS.forEach(g => {
+        const isActive = state.grid === g.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 rounded-xl border text-xs font-bold transition ${
+          isActive
+            ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+        }`;
+        btn.textContent = g.label;
+        btn.addEventListener('click', () => {
+          state.grid = g.id;
+          renderControls();
+          renderBoard();
+        });
+        gridContainer.appendChild(btn);
+      });
+
+      // 월 표기 방식
+      const labelContainer = document.getElementById('label-selector');
+      labelContainer.innerHTML = '';
+      Object.values(LABEL_FORMATS).forEach(fmt => {
+        const isActive = state.labelFormat === fmt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 px-2.5 rounded-xl border text-[11px] font-bold transition ${
+          isActive
+            ? 'border-blue-600 bg-blue-50 text-blue-700'
+            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }`;
+        btn.textContent = fmt.name;
+        btn.addEventListener('click', () => {
+          state.labelFormat = fmt.id;
+          renderControls();
+          renderBoard();
+        });
+        labelContainer.appendChild(btn);
+      });
+
+      // ---- X 전용(파노라마 / 스태거) UI 토글 & 옵션 ----
+      const isPano = state.template === 'panorama';
+      const isStag = state.template === 'stagger';
+      const isX = isPano || isStag;
+      document.getElementById('section-pano').classList.toggle('hidden', !isX);
+      document.getElementById('section-ratio').classList.toggle('hidden', isX);
+      document.getElementById('btn-export-png').classList.toggle('hidden', isX);
+      document.getElementById('export-pano').classList.toggle('hidden', !isX);
+      document.getElementById('export-tip').textContent = isX
+        ? 'X 모바일에서 Q1 → Q2 → Q3 → Q4 순서로 올리면 한 줄로 이어져 보여요.'
+        : '팁: 이미지를 올린 뒤 드래그로 위치 이동, 휠로 확대/축소하세요';
+
+      if (isX) {
+        document.getElementById('pano-view-wrap').classList.toggle('hidden', isStag);
+        document.getElementById('pano-gap-wrap').classList.toggle('hidden', isStag);
+        document.getElementById('pano-note').textContent = isStag
+          ? '분기마다 1080×1440(3:4) 이미지 1장, 4장을 이으면 4320×1440입니다. 가로형 일러스트 12개가 계단식으로 놓여 이미지가 나뉘는 경계(점선)를 넘어 이어집니다. 경계에 걸친 그림은 두 장에 나뉘어 저장되니 순서대로 올려주세요. 1월·12월 그림은 프레임 밖으로 일부가 잘려 나갑니다.'
+          : '분기마다 1080×1440(3:4) 세로형 이미지 1장이 만들어지고, 4장을 가로로 이으면 4320×1440 파노라마가 됩니다. 점선은 이미지가 나뉘는 위치(미리보기 전용)입니다. 계절 그라데이션을 켜면 배경색 설정은 적용되지 않습니다.';
+        if (isPano) {
+          renderOptionButtons('pano-view-selector', [
+            { id: 'grid', label: '2×2' },
+            { id: 'strip', label: '한 줄 (X 모바일)' }
+          ], state.panoView, (v) => { state.panoView = v; });
+          renderOptionButtons('pano-gap-selector', PANO_GAPS.map(g => ({ id: g.id, label: g.label })), state.panoGap, (v) => { state.panoGap = v; });
+        }
+        renderOptionButtons('pano-bg-selector', [
+          { id: 'season', label: isStag ? '파스텔 그라데이션' : '계절 그라데이션' },
+          { id: 'solid', label: '단색 (배경색)' }
+        ], state.panoBg, (v) => { state.panoBg = v; });
+      }
+    }
+
+    function renderOptionButtons(containerId, options, current, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      options.forEach(opt => {
+        const isActive = current === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 px-1.5 rounded-xl border text-[11px] font-bold transition ${
+          isActive
+            ? 'border-blue-600 bg-blue-50 text-blue-700'
+            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }`;
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          onSelect(opt.id);
+          renderControls();
+          renderBoard();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncColorPickers() {
+      document.getElementById('color-bg').value = state.colors.bg;
+      document.getElementById('color-text').value = state.colors.text;
+      document.getElementById('color-accent').value = state.colors.accent;
+    }
+
+    /**
+     * =================================================================
+     * 이미지 로드 & 샘플 데이터 생성
+     * =================================================================
+     */
+    function loadImageToSlot(index, file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('이미지 파일만 업로드할 수 있습니다.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          state.slots[index] = {
+            img,
+            src: e.target.result,
+            zoom: 1,
+            panX: 0,
+            panY: 0
+          };
+          renderBoard();
+          updateCounter();
+          showToast(`${index + 1}월 이미지가 추가되었습니다.`, 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * 업로드 없이 테스트할 수 있도록 12장의 감성적인 추상 일러스트 샘플 캔버스 이미지 생성
+     */
+    function fillWithSamples() {
+      const palettes = [
+        ['#1e3a8a', '#3b82f6', '#dbeafe'], // 1월 겨울
+        ['#831843', '#f472b6', '#fce7f3'], // 2월 발렌타인
+        ['#14532d', '#4ade80', '#dcfce7'], // 3월 봄
+        ['#9f1239', '#fb7185', '#ffe4e6'], // 4월 벚꽃
+        ['#065f46', '#34d399', '#d1fae5'], // 5월 신록
+        ['#0e7490', '#22d3ee', '#cffafe'], // 6월 초여름
+        ['#1d4ed8', '#60a5fa', '#e0f2fe'], // 7월 바다
+        ['#b45309', '#fbbf24', '#fef3c7'], // 8월 한여름
+        ['#9a3412', '#fb923c', '#ffedd5'], // 9월 초가을
+        ['#7c2d12', '#ea580c', '#fed7aa'], // 10월 단풍
+        ['#4c1d95', '#a78bfa', '#ede9fe'], // 11월 늦가을
+        ['#0f172a', '#64748b', '#e2e8f0']  // 12월 겨울밤
+      ];
+      const moods = [
+        'WINTER', 'BLOOM', 'SPRING', 'PETAL', 'GREEN', 'WAVE',
+        'SUMMER', 'SUNSET', 'AUTUMN', 'MAPLE', 'TWILIGHT', 'SNOW'
+      ];
+
+      let loaded = 0;
+      palettes.forEach((pal, i) => {
+        const c = document.createElement('canvas');
+        c.width = 600;
+        c.height = 600;
+        const ctx = c.getContext('2d');
+
+        // 그라데이션 배경
+        const grad = ctx.createLinearGradient(0, 0, 600, 600);
+        grad.addColorStop(0, pal[0]);
+        grad.addColorStop(0.55, pal[1]);
+        grad.addColorStop(1, pal[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 600, 600);
+
+        // 아트 감성 도형 (태양/달, 언덕 실루엣)
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.arc(180 + (i % 4) * 80, 170 + (i % 3) * 40, 85, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.beginPath();
+        ctx.moveTo(0, 440);
+        ctx.quadraticCurveTo(180, 320 + (i % 3) * 30, 360, 420);
+        ctx.quadraticCurveTo(500, 490, 600, 380);
+        ctx.lineTo(600, 600);
+        ctx.lineTo(0, 600);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(0, 500);
+        ctx.quadraticCurveTo(220, 420, 420, 520);
+        ctx.quadraticCurveTo(540, 560, 600, 470);
+        ctx.lineTo(600, 600);
+        ctx.lineTo(0, 600);
+        ctx.closePath();
+        ctx.fill();
+
+        // 샘플 타이포
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = 'bold 28px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`SAMPLE ART #${String(i + 1).padStart(2, '0')}`, 300, 305);
+        ctx.font = '600 18px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText(moods[i], 300, 338);
+
+        const dataUrl = c.toDataURL('image/png');
+        const img = new Image();
+        img.onload = () => {
+          state.slots[i] = { img, src: dataUrl, zoom: 1, panX: 0, panY: 0 };
+          loaded++;
+          if (loaded === 12) {
+            renderBoard();
+            updateCounter();
+            showToast('12개의 샘플 이미지가 채워졌습니다!', 'success');
+          }
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    /**
+     * =================================================================
+     * 실시간 미리보기 보드 렌더링
+     * =================================================================
+     */
+    function renderBoard() {
+      if (state.template === 'panorama') {
+        renderPanoramaBoard();
+        return;
+      }
+      if (state.template === 'stagger') {
+        renderStaggerBoard();
+        return;
+      }
+      const board = document.getElementById('summary-board');
+      const tpl = state.template;
+      const { bg, text, accent } = state.colors;
+      const ratioObj = getRatioObj();
+      const gridObj = getGridObj();
+
+      // 기본 스타일 초기화 및 템플릿별 배경 적용
+      board.style.backgroundColor = bg;
+      board.style.color = text;
+      board.style.borderColor = tpl === 'poster' || tpl === 'webui' ? text : hexToRgba(text, 0.12);
+      board.style.borderWidth = tpl === 'poster' ? '3px' : tpl === 'webui' ? '2px' : '1px';
+      board.style.borderStyle = 'solid';
+      board.className = `w-full transition-all duration-300 relative overflow-hidden shadow-xl ${
+        tpl === 'minimal' ? 'rounded-2xl p-5 sm:p-8 md:p-10' :
+        tpl === 'poster' ? 'rounded-none p-5 sm:p-8 md:p-10' :
+        tpl === 'webui' ? 'rounded-xl p-0' :
+        tpl === 'polaroid' ? 'rounded-2xl p-5 sm:p-8 md:p-10' :
+        'rounded-3xl p-5 sm:p-8 md:p-10'
+      }`;
+
+      // 헤더 HTML 생성
+      let headerHTML = '';
+      if (tpl === 'minimal') {
+        headerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-6 mb-6 border-b" style="border-color: ${hexToRgba(text, 0.12)}">
+            <div>
+              <div class="text-xs font-bold tracking-[0.22em] uppercase opacity-60">${escapeHtml(state.year)}</div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-0.5 font-grotesk">${escapeHtml(state.title || 'ART SUMMARY')}</h2>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full self-start sm:self-auto" style="color:${accent}; background:${hexToRgba(accent, 0.1)}">
+              ${escapeHtml(state.author)}
+            </div>
+          </div>
+        `;
+      } else if (tpl === 'poster') {
+        headerHTML = `
+          <div class="mb-6 pb-4 border-b-4" style="border-color: ${text}">
+            <div class="flex items-center justify-between text-xs font-black tracking-[0.18em] uppercase mb-1" style="color: ${accent}">
+              <span>ANNUAL ARCHIVE</span>
+              <span>${escapeHtml(state.author)}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-3xl sm:text-5xl font-black tracking-tighter font-serif-kr leading-none">${escapeHtml(state.title || 'ART SUMMARY')}</h2>
+              <span class="text-3xl sm:text-5xl font-black font-grotesk leading-none" style="color: ${accent}">${escapeHtml(state.year)}</span>
+            </div>
+          </div>
+        `;
+      } else if (tpl === 'webui') {
+        headerHTML = `
+          <div class="flex items-center justify-between px-4 py-3 border-b-2" style="background: ${hexToRgba(accent, 0.1)}; border-color: ${text}">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-400 border border-black/20"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400 border border-black/20"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400 border border-black/20"></span>
+              <span class="ml-2 text-xs font-bold font-mono-tech opacity-80">${escapeHtml(state.year)}_${escapeHtml((state.title || 'summary').replace(/\s+/g, '_').toLowerCase())}.app</span>
+            </div>
+            <div class="text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-md" style="background:${accent}; color:#fff">
+              ${escapeHtml(state.author || 'guest')}
+            </div>
+          </div>
+          <div class="px-5 sm:px-8 pt-6 pb-2 flex items-baseline justify-between">
+            <h2 class="text-xl sm:text-3xl font-extrabold font-grotesk tracking-tight">${escapeHtml(state.title || 'ART SUMMARY')}</h2>
+            <span class="text-xs font-mono-tech opacity-60">12_MONTHS_ARCHIVE</span>
+          </div>
+        `;
+      } else if (tpl === 'polaroid') {
+        headerHTML = `
+          <div class="text-center mb-7">
+            <div class="inline-block text-[11px] font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full mb-2" style="background:${hexToRgba(accent, 0.15)}; color:${accent}">
+              ${escapeHtml(state.year)} COLLECTION
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black font-serif-kr tracking-tight">${escapeHtml(state.title || 'ART SUMMARY')}</h2>
+            ${state.author ? `<p class="text-xs sm:text-sm opacity-65 mt-1 font-medium">${escapeHtml(state.author)}</p>` : ''}
+          </div>
+        `;
+      } else if (tpl === 'neon') {
+        headerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7 pb-5 border-b" style="border-color: ${hexToRgba(accent, 0.35)}">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-md mb-2" style="color:#09090b; background:${accent}">
+                <span>●</span> REC // ${escapeHtml(state.year)}
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight font-grotesk" style="text-shadow: 0 0 24px ${hexToRgba(accent, 0.45)}">${escapeHtml(state.title || 'ART SUMMARY')}</h2>
+            </div>
+            <div class="text-xs font-mono-tech font-bold px-3.5 py-1.5 rounded-xl border" style="border-color:${hexToRgba(accent, 0.5)}; color:${accent}">
+              ${escapeHtml(state.author)}
+            </div>
+          </div>
+        `;
+      }
+
+      // 그리드 컨테이너 클래스
+      const gridColsClass =
+        gridObj.cols === 4 ? 'grid-cols-2 sm:grid-cols-4' :
+        gridObj.cols === 3 ? 'grid-cols-2 sm:grid-cols-3' :
+        'grid-cols-2 sm:grid-cols-3 md:grid-cols-6';
+
+      const gridWrapClass = tpl === 'webui' ? 'p-5 sm:p-8 pt-4' : '';
+
+      // 12개 슬롯 HTML 조합
+      let slotsHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const slot = state.slots[i];
+        const label = getMonthLabel(i);
+        const hasImg = !!slot.img;
+
+        // 템플릿별 카드 스타일
+        let cardStyle = '';
+        let cardClass = 'group relative flex flex-col transition';
+        if (tpl === 'minimal') {
+          cardClass += ' rounded-xl overflow-hidden';
+          cardStyle = `background:${hexToRgba(text, 0.04)}; border:1px solid ${hexToRgba(text, 0.1)};`;
+        } else if (tpl === 'poster') {
+          cardClass += ' rounded-none';
+          cardStyle = `border:2px solid ${text}; background:${hexToRgba(text, 0.03)};`;
+        } else if (tpl === 'webui') {
+          cardClass += ' rounded-lg overflow-hidden shadow-sm';
+          cardStyle = `border:2px solid ${text}; background:#ffffff;`;
+        } else if (tpl === 'polaroid') {
+          cardClass += ' rounded-sm p-2 pb-6 sm:pb-7 shadow-md';
+          cardStyle = `background:#ffffff; color:#262626;`;
+        } else if (tpl === 'neon') {
+          cardClass += ' rounded-xl overflow-hidden';
+          cardStyle = `background:${hexToRgba('#ffffff', 0.04)}; border:1.5px solid ${hexToRgba(accent, 0.45)};`;
+        }
+
+        // 이미지 transform 계산 (미리보기용)
+        let imgHTML = '';
+        if (hasImg) {
+          imgHTML = `
+            <img
+              src="${slot.src}"
+              alt="${i + 1}월 작품"
+              draggable="false"
+              class="absolute inset-0 w-full h-full object-contain select-none pointer-events-none"
+              style="transform: translate(${slot.panX}%, ${slot.panY}%) scale(${slot.zoom}); transform-origin: center center;"
+            >
+          `;
+        } else {
+          imgHTML = `
+            <div class="absolute inset-0 flex flex-col items-center justify-center p-2 text-center select-none pointer-events-none opacity-55 group-hover:opacity-90 transition">
+              <svg class="w-6 h-6 mb-1.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span class="text-[10px] font-bold leading-tight">클릭 또는 드롭</span>
+            </div>
+          `;
+        }
+
+        // 슬롯 상단/하단 라벨 배지
+        let labelBadge = '';
+        if (tpl === 'polaroid') {
+          labelBadge = `
+            <div class="absolute bottom-1.5 left-0 right-0 text-center text-[11px] sm:text-xs font-serif-kr font-bold tracking-wider" style="color:#262626">
+              ${label}
+            </div>
+          `;
+        } else if (tpl === 'webui') {
+          labelBadge = `
+            <div class="px-2 py-1 text-[10px] font-mono-tech font-bold border-b-2 flex items-center justify-between" style="border-color:${text}; background:${hexToRgba(accent, 0.08)}; color:${text}">
+              <span>${label}</span>
+              <span class="opacity-50">●</span>
+            </div>
+          `;
+        } else if (tpl === 'neon') {
+          labelBadge = `
+            <div class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold shadow" style="background:${accent}; color:#09090b">
+              ${label}
+            </div>
+          `;
+        } else if (tpl === 'poster') {
+          labelBadge = `
+            <div class="absolute top-0 left-0 z-10 px-2 py-0.5 text-[10px] font-black tracking-wider" style="background:${text}; color:${bg}">
+              ${label}
+            </div>
+          `;
+        } else {
+          // minimal
+          labelBadge = `
+            <div class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-sm" style="background:${hexToRgba(bg, 0.85)}; color:${text}">
+              ${label}
+            </div>
+          `;
+        }
+
+        // 이미지가 있을 때 호버 시 표시되는 컨트롤 오버레이 (확대/축소, 초기화, 변경, 삭제)
+        const controlsOverlay = hasImg ? `
+          <div class="slot-controls opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute inset-x-1.5 bottom-1.5 z-20 flex flex-col gap-1 bg-slate-900/80 backdrop-blur-md p-1.5 rounded-lg text-white">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] font-mono-tech w-7 text-center">${Math.round(slot.zoom * 100)}%</span>
+              <input
+                type="range" min="1" max="8" step="0.05" value="${slot.zoom}"
+                data-zoom-index="${i}"
+                class="flex-1 h-1.5 cursor-pointer"
+                title="확대/축소"
+              >
+            </div>
+            <div class="flex items-center justify-between gap-1 text-[9px] font-bold">
+              <button type="button" data-action="replace" data-index="${i}" class="flex-1 py-1 rounded bg-white/15 hover:bg-white/25 transition">교체</button>
+              <button type="button" data-action="fill" data-index="${i}" class="flex-1 py-1 rounded bg-white/15 hover:bg-white/25 transition" title="빈 곳 없이 꽉 채우기 (일부 잘림)">채우기</button>
+              <button type="button" data-action="reset" data-index="${i}" class="flex-1 py-1 rounded bg-white/15 hover:bg-white/25 transition" title="원본 전체 보기">초기화</button>
+              <button type="button" data-action="delete" data-index="${i}" class="px-2 py-1 rounded bg-rose-500/80 hover:bg-rose-500 transition">삭제</button>
+            </div>
+          </div>
+        ` : '';
+
+        // 웹 UI는 라벨이 상단 바, 폴라로이드는 하단 여백에 배치
+        slotsHTML += `
+          <div class="${cardClass}" style="${cardStyle}" data-slot-card="${i}">
+            ${tpl === 'webui' ? labelBadge : ''}
+            <div
+              class="relative w-full overflow-hidden ${hasImg ? 'slot-has-image' : 'cursor-pointer'}"
+              style="aspect-ratio: ${ratioObj.value};"
+              data-slot-viewport="${i}"
+            >
+              ${tpl !== 'webui' && tpl !== 'polaroid' ? labelBadge : ''}
+              ${imgHTML}
+              ${controlsOverlay}
+            </div>
+            ${tpl === 'polaroid' ? labelBadge : ''}
+          </div>
+        `;
+      }
+
+      board.innerHTML = `
+        ${headerHTML}
+        <div class="${gridWrapClass}">
+          <div class="grid ${gridColsClass} gap-3 sm:gap-4">
+            ${slotsHTML}
+          </div>
+        </div>
+        <div class="mt-6 mb-6 text-center text-[10px] font-medium opacity-45 tracking-widest uppercase">
+          Made with Art Summary Studio • ${escapeHtml(state.year)}
+        </div>
+      `;
+
+      bindSlotEvents();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /**
+     * =================================================================
+     * 슬롯 인터랙션 (업로드, 드래그 앤 드롭, 팬 이동, 휠/슬라이더 줌)
+     * =================================================================
+     */
+    function bindSlotEvents() {
+      const board = document.getElementById('summary-board');
+
+      // 각 슬롯 뷰포트 이벤트
+      board.querySelectorAll('[data-slot-viewport]').forEach(vp => {
+        const idx = Number(vp.dataset.slotViewport);
+
+        // 빈 슬롯 클릭 -> 파일 업로드
+        vp.addEventListener('click', (e) => {
+          if (e.target.closest('.slot-controls')) return;
+          if (!state.slots[idx].img) {
+            activeUploadIndex = idx;
+            document.getElementById('hidden-file-input').click();
+          }
+        });
+
+        // 드래그 앤 드롭 업로드
+        vp.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          vp.classList.add('slot-drag-over');
+        });
+        vp.addEventListener('dragleave', () => {
+          vp.classList.remove('slot-drag-over');
+        });
+        vp.addEventListener('drop', (e) => {
+          e.preventDefault();
+          vp.classList.remove('slot-drag-over');
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) loadImageToSlot(idx, file);
+        });
+
+        // 마우스 휠 확대/축소
+        vp.addEventListener('wheel', (e) => {
+          if (!state.slots[idx].img) return;
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.1 : -0.1;
+          const newZoom = Math.min(8, Math.max(1, +(state.slots[idx].zoom + delta).toFixed(2)));
+          state.slots[idx].zoom = newZoom;
+          updateSlotTransformDOM(idx);
+        }, { passive: false });
+
+        // 포인터 드래그(Pan) 이동 (마우스 & 터치 공통)
+        vp.addEventListener('pointerdown', (e) => {
+          if (!state.slots[idx].img || e.target.closest('.slot-controls')) return;
+          e.preventDefault();
+          const rect = vp.getBoundingClientRect();
+          dragState = {
+            index: idx,
+            startX: e.clientX,
+            startY: e.clientY,
+            origPanX: state.slots[idx].panX,
+            origPanY: state.slots[idx].panY,
+            width: rect.width,
+            height: rect.height
+          };
+          vp.setPointerCapture(e.pointerId);
+        });
+
+        vp.addEventListener('pointermove', (e) => {
+          if (!dragState || dragState.index !== idx) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          const pctX = (dx / dragState.width) * 100;
+          const pctY = (dy / dragState.height) * 100;
+          // 줌 배율에 따라 과도하게 벗어나지 않도록 적당히 제한
+          const limit = 50 * state.slots[idx].zoom;
+          state.slots[idx].panX = Math.max(-limit, Math.min(limit, dragState.origPanX + pctX));
+          state.slots[idx].panY = Math.max(-limit, Math.min(limit, dragState.origPanY + pctY));
+          updateSlotTransformDOM(idx);
+        });
+
+        vp.addEventListener('pointerup', (e) => {
+          if (dragState && dragState.index === idx) {
+            dragState = null;
+          }
+        });
+      });
+
+      // 확대/축소 슬라이더
+      board.querySelectorAll('[data-zoom-index]').forEach(slider => {
+        const idx = Number(slider.dataset.zoomIndex);
+        slider.addEventListener('input', (e) => {
+          state.slots[idx].zoom = Number(e.target.value);
+          updateSlotTransformDOM(idx);
+        });
+      });
+
+      // 교체 / 초기화 / 삭제 버튼
+      board.querySelectorAll('[data-action]').forEach(btn => {
+        const action = btn.dataset.action;
+        const idx = Number(btn.dataset.index);
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (action === 'replace') {
+            activeUploadIndex = idx;
+            document.getElementById('hidden-file-input').click();
+          } else if (action === 'fill') {
+            const sl = state.slots[idx];
+            const vpEl = board.querySelector(`[data-slot-viewport="${idx}"]`);
+            if (sl.img && vpEl) {
+              const rect = vpEl.getBoundingClientRect();
+              const boxR = rect.width / rect.height;
+              const imgR = sl.img.width / sl.img.height;
+              sl.zoom = Math.min(8, Math.ceil(Math.max(imgR / boxR, boxR / imgR) * 100) / 100);
+              sl.panX = 0;
+              sl.panY = 0;
+              updateSlotTransformDOM(idx);
+            }
+          } else if (action === 'reset') {
+            state.slots[idx].zoom = 1;
+            state.slots[idx].panX = 0;
+            state.slots[idx].panY = 0;
+            updateSlotTransformDOM(idx);
+            showToast(`${idx + 1}월 이미지 위치가 초기화되었습니다.`);
+          } else if (action === 'delete') {
+            state.slots[idx] = { img: null, src: null, zoom: 1, panX: 0, panY: 0 };
+            renderBoard();
+            updateCounter();
+          }
+        });
+      });
+    }
+
+    function updateSlotTransformDOM(idx) {
+      const vp = document.querySelector(`[data-slot-viewport="${idx}"]`);
+      if (!vp) return;
+      const imgEl = vp.querySelector('img');
+      if (imgEl) {
+        const s = state.slots[idx];
+        imgEl.style.transform = `translate(${s.panX}%, ${s.panY}%) scale(${s.zoom})`;
+      }
+      const slider = vp.querySelector(`[data-zoom-index="${idx}"]`);
+      if (slider) slider.value = state.slots[idx].zoom;
+      const pctLabel = vp.querySelector('.slot-controls span');
+      if (pctLabel) pctLabel.textContent = `${Math.round(state.slots[idx].zoom * 100)}%`;
+    }
+
+    /**
+     * =================================================================
+     * HTML5 Canvas 고해상도 PNG 내보내기 렌더링 엔진
+     * =================================================================
+     */
+    function drawCoverImage(ctx, img, x, y, w, h, zoom, panX, panY) {
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let drawW, drawH;
+
+      // zoom 1 = 원본 전체가 칸 안에 들어오도록 맞춤(잘리지 않음), 확대하면 일부가 잘림
+      if (imgRatio > boxRatio) {
+        drawW = w * zoom;
+        drawH = drawW / imgRatio;
+      } else {
+        drawH = h * zoom;
+        drawW = drawH * imgRatio;
+      }
+
+      const offsetX = (w - drawW) / 2 + (panX / 100) * w;
+      const offsetY = (h - drawH) / 2 + (panY / 100) * h;
+
+      ctx.drawImage(img, x + offsetX, y + offsetY, drawW, drawH);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function exportToPNG() {
+      if (state.template === 'panorama' || state.template === 'stagger') {
+        exportPanorama('all');
+        return;
+      }
+      const canvas = document.getElementById('export-canvas');
+      const ctx = canvas.getContext('2d');
+      const tpl = state.template;
+      const { bg, text, accent } = state.colors;
+      const gridObj = getGridObj();
+      const ratioObj = getRatioObj();
+
+      const cols = gridObj.cols;
+      const rows = gridObj.rows;
+
+      // 고해상도 기준 너비 (1800px)
+      const canvasW = 1800;
+      const padX = 88;
+      const gap = 28;
+      const headerH = tpl === 'webui' ? 220 : 200;
+      const footerH = 88;
+
+      const innerW = canvasW - padX * 2;
+      const slotW = (innerW - gap * (cols - 1)) / cols;
+      const cardPad = tpl === 'polaroid' ? 16 : 0;
+      const cardExtraBottom = tpl === 'polaroid' ? 54 : 0;
+      const cardExtraTop = tpl === 'webui' ? 38 : 0;
+
+      const imgW = slotW - cardPad * 2;
+      const imgH = imgW / ratioObj.value;
+      const cardH = cardExtraTop + cardPad + imgH + cardExtraBottom;
+
+      const gridH = rows * cardH + (rows - 1) * gap;
+      const canvasH = headerH + gridH + footerH;
+
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+
+      // 배경 채우기
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // 외곽 테두리
+      if (tpl === 'poster') {
+        ctx.strokeStyle = text;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, canvasW - 8, canvasH - 8);
+      } else if (tpl === 'webui') {
+        ctx.fillStyle = hexToRgba(accent, 0.12);
+        ctx.fillRect(0, 0, canvasW, 68);
+        ctx.strokeStyle = text;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 68);
+        ctx.lineTo(canvasW, 68);
+        ctx.stroke();
+
+        // 윈도우 컨트롤 도트
+        const dots = ['#fb7185', '#fbbf24', '#34d399'];
+        dots.forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(42 + i * 32, 34, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = text;
+        ctx.font = 'bold 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${state.year}_${(state.title || 'summary').replace(/\s+/g, '_').toLowerCase()}.app`, 150, 42);
+      }
+
+      // 헤더 텍스트 그리기
+      if (tpl === 'minimal') {
+        ctx.fillStyle = hexToRgba(text, 0.55);
+        ctx.font = 'bold 24px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.year, padX, 82);
+
+        ctx.fillStyle = text;
+        ctx.font = '900 56px "Space Grotesk", "Noto Sans KR", sans-serif';
+        ctx.fillText(state.title || 'ART SUMMARY', padX, 144);
+
+        if (state.author) {
+          ctx.fillStyle = accent;
+          ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(state.author, canvasW - padX, 138);
+        }
+
+        ctx.strokeStyle = hexToRgba(text, 0.14);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX, 174);
+        ctx.lineTo(canvasW - padX, 174);
+        ctx.stroke();
+      } else if (tpl === 'poster') {
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 22px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('ANNUAL ARCHIVE', padX, 74);
+        ctx.textAlign = 'right';
+        ctx.fillText(state.author || '', canvasW - padX, 74);
+
+        ctx.fillStyle = text;
+        ctx.font = '900 68px "Noto Serif KR", serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.title || 'ART SUMMARY', padX, 148);
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 68px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(state.year, canvasW - padX, 148);
+
+        ctx.strokeStyle = text;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(padX, 174);
+        ctx.lineTo(canvasW - padX, 174);
+        ctx.stroke();
+      } else if (tpl === 'webui') {
+        ctx.fillStyle = text;
+        ctx.font = '900 48px "Space Grotesk", "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.title || 'ART SUMMARY', padX, 148);
+
+        ctx.fillStyle = hexToRgba(text, 0.55);
+        ctx.font = 'bold 24px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(state.author || '12_MONTHS_ARCHIVE', canvasW - padX, 146);
+      } else if (tpl === 'polaroid') {
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 22px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${state.year} COLLECTION`, canvasW / 2, 74);
+
+        ctx.fillStyle = text;
+        ctx.font = '900 58px "Noto Serif KR", serif';
+        ctx.fillText(state.title || 'ART SUMMARY', canvasW / 2, 138);
+
+        if (state.author) {
+          ctx.fillStyle = hexToRgba(text, 0.65);
+          ctx.font = '600 24px "Noto Sans KR", sans-serif';
+          ctx.fillText(state.author, canvasW / 2, 174);
+        }
+      } else if (tpl === 'neon') {
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, padX, 58, 190, 36, 8);
+        ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`● REC // ${state.year}`, padX + 16, 83);
+
+        ctx.fillStyle = text;
+        ctx.font = '900 56px "Space Grotesk", "Noto Sans KR", sans-serif';
+        ctx.fillText(state.title || 'ART SUMMARY', padX, 152);
+
+        if (state.author) {
+          ctx.fillStyle = accent;
+          ctx.font = 'bold 24px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(state.author, canvasW - padX, 144);
+        }
+
+        ctx.strokeStyle = hexToRgba(accent, 0.4);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX, 176);
+        ctx.lineTo(canvasW - padX, 176);
+        ctx.stroke();
+      }
+
+      // 12개 슬롯 그리기
+      for (let i = 0; i < 12; i++) {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const cardX = padX + c * (slotW + gap);
+        const cardY = headerH + r * (cardH + gap);
+        const slot = state.slots[i];
+        const label = getMonthLabel(i);
+
+        // 카드 배경 및 테두리
+        ctx.save();
+        if (tpl === 'polaroid') {
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(0,0,0,0.12)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 6;
+          roundRectPath(ctx, cardX, cardY, slotW, cardH, 6);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+        } else if (tpl === 'poster') {
+          ctx.fillStyle = hexToRgba(text, 0.04);
+          ctx.fillRect(cardX, cardY, slotW, cardH);
+          ctx.strokeStyle = text;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(cardX, cardY, slotW, cardH);
+        } else if (tpl === 'webui') {
+          ctx.fillStyle = '#ffffff';
+          roundRectPath(ctx, cardX, cardY, slotW, cardH, 12);
+          ctx.fill();
+          ctx.strokeStyle = text;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          // 상단 라벨 바
+          ctx.fillStyle = hexToRgba(accent, 0.12);
+          ctx.fillRect(cardX + 1.5, cardY + 1.5, slotW - 3, cardExtraTop - 1.5);
+          ctx.beginPath();
+          ctx.moveTo(cardX, cardY + cardExtraTop);
+          ctx.lineTo(cardX + slotW, cardY + cardExtraTop);
+          ctx.stroke();
+
+          ctx.fillStyle = text;
+          ctx.font = 'bold 20px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, cardX + 16, cardY + 26);
+        } else if (tpl === 'neon') {
+          ctx.fillStyle = hexToRgba('#ffffff', 0.04);
+          roundRectPath(ctx, cardX, cardY, slotW, cardH, 16);
+          ctx.fill();
+          ctx.strokeStyle = hexToRgba(accent, 0.6);
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = hexToRgba(text, 0.04);
+          roundRectPath(ctx, cardX, cardY, slotW, cardH, 14);
+          ctx.fill();
+          ctx.strokeStyle = hexToRgba(text, 0.12);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 이미지 영역 클리핑 및 그리기
+        const ix = cardX + cardPad;
+        const iy = cardY + cardExtraTop + cardPad;
+
+        ctx.save();
+        if (tpl === 'minimal' || tpl === 'neon') {
+          roundRectPath(ctx, ix, iy, imgW, imgH, 14);
+          ctx.clip();
+        } else {
+          ctx.beginPath();
+          ctx.rect(ix, iy, imgW, imgH);
+          ctx.clip();
+        }
+
+        if (slot.img) {
+          drawCoverImage(ctx, slot.img, ix, iy, imgW, imgH, slot.zoom, slot.panX, slot.panY);
+        } else {
+          ctx.fillStyle = hexToRgba(text, 0.06);
+          ctx.fillRect(ix, iy, imgW, imgH);
+          ctx.fillStyle = hexToRgba(text, 0.35);
+          ctx.font = 'bold 22px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${i + 1}월`, ix + imgW / 2, iy + imgH / 2 + 8);
+        }
+        ctx.restore();
+
+        // 월 라벨 배지 (웹 UI, 폴라로이드 제외)
+        if (tpl === 'polaroid') {
+          ctx.fillStyle = '#262626';
+          ctx.font = 'bold 24px "Noto Serif KR", serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, cardX + slotW / 2, cardY + cardH - 18);
+        } else if (tpl === 'poster') {
+          ctx.fillStyle = text;
+          ctx.fillRect(ix, iy, Math.max(76, label.length * 18 + 20), 36);
+          ctx.fillStyle = bg;
+          ctx.font = '900 20px "Space Grotesk", "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, ix + 12, iy + 25);
+        } else if (tpl === 'neon') {
+          ctx.fillStyle = accent;
+          roundRectPath(ctx, ix + 14, iy + 14, Math.max(66, label.length * 16 + 22), 34, 8);
+          ctx.fill();
+          ctx.fillStyle = '#09090b';
+          ctx.font = 'bold 18px "JetBrains Mono", "Noto Sans KR", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, ix + 25, iy + 37);
+        } else if (tpl === 'minimal') {
+          ctx.fillStyle = hexToRgba(bg, 0.88);
+          roundRectPath(ctx, ix + 14, iy + 14, Math.max(62, label.length * 15 + 22), 32, 8);
+          ctx.fill();
+          ctx.fillStyle = text;
+          ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, ix + 24, iy + 36);
+        }
+      }
+
+      // 하단 워터마크
+      ctx.fillStyle = hexToRgba(text, 0.4);
+      ctx.font = '600 18px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`MADE WITH ART SUMMARY STUDIO • ${state.year}`, canvasW / 2, canvasH - 36);
+
+      // PNG 다운로드 트리거
+      const link = document.createElement('a');
+      link.download = `그림연말정산_${state.year}_${tpl}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('고해상도 PNG 이미지가 저장되었습니다!', 'success');
+    }
+
+    /**
+     * =================================================================
+     * X 파노라마 템플릿
+     * - 전체 캔버스: 7680 × 1080 (= 분기 4장 × 1920 × 1080)
+     * - 12개월 셀(640px)이 끊김 없이 이어지고, 분기 경계(1920 단위)에서 정확히 잘림
+     * - 배경 / 글로우 / 타임라인은 전체 기준 좌표로 그려서 이미지 간 연결감 유지
+     * =================================================================
+     */
+    const PANO = { QW: 1080, H: 1440, CELL: 360, SLOT_Y: 235, SLOT_H: 900, LINE_Y: 1255 };
+    const PANO_GAPS = [
+      { id: 'seamless', label: '붙임', px: 0 },
+      { id: 'thin', label: '얇게', px: 14 },
+      { id: 'wide', label: '넓게', px: 44 }
+    ];
+    // 분기 중심 색상 (겨울 → 봄 → 여름 → 가을)
+    const PANO_SEASON = ['#cfe0ff', '#ffd6e8', '#c9f2e3', '#ffd9b8'];
+
+    function panoGapPx() {
+      return (PANO_GAPS.find(g => g.id === state.panoGap) || PANO_GAPS[1]).px;
+    }
+
+    function panoSlotRect(i) {
+      const g = panoGapPx();
+      return { x: i * PANO.CELL + g / 2, y: PANO.SLOT_Y, w: PANO.CELL - g, h: PANO.SLOT_H, r: g > 0 ? 22 : 0 };
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    /** 배경 + 헤더 + 슬롯 바탕 + 타임라인 (이미지 제외). 전체(4320px) 좌표계로 그림 */
+    function drawPanoramaBase(ctx, opts = {}) {
+      const W = PANO.QW * 4, H = PANO.H;
+      const { bg, text, accent } = state.colors;
+      const season = state.panoBg === 'season';
+      const gap = panoGapPx();
+
+      // 1) 배경
+      if (season) {
+        const grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, PANO_SEASON[0]);
+        grad.addColorStop(0.125, PANO_SEASON[0]);
+        grad.addColorStop(0.375, PANO_SEASON[1]);
+        grad.addColorStop(0.625, PANO_SEASON[2]);
+        grad.addColorStop(0.875, PANO_SEASON[3]);
+        grad.addColorStop(1, PANO_SEASON[3]);
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = bg;
+      }
+      ctx.fillRect(0, 0, W, H);
+
+      if (season) {
+        const sheen = ctx.createLinearGradient(0, 0, 0, H);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.45)');
+        sheen.addColorStop(0.55, 'rgba(255,255,255,0.05)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0.28)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2) 분기 경계를 가로지르는 부드러운 글로우 (이어지는 느낌)
+      const orbs = [
+        { x: PANO.QW, y: 320, r: 280, hex: season ? '#ffffff' : accent, a: season ? 0.6 : 0.16 },
+        { x: PANO.QW * 3, y: 300, r: 280, hex: season ? '#ffffff' : accent, a: season ? 0.6 : 0.16 },
+        { x: PANO.QW * 2, y: 950, r: 320, hex: accent, a: 0.16 },
+        { x: PANO.QW * 0.4, y: 1280, r: 240, hex: accent, a: 0.12 },
+        { x: PANO.QW * 3.6, y: 1220, r: 250, hex: accent, a: 0.12 }
+      ];
+      orbs.forEach(o => {
+        const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        g.addColorStop(0, hexToRgba(o.hex, o.a));
+        g.addColorStop(1, hexToRgba(o.hex, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+      });
+
+      // 3) 분기별 헤더
+      const pad = 48;
+      const sansFont = '"Noto Sans KR", sans-serif';
+      const groFont = '"Space Grotesk", "Noto Sans KR", sans-serif';
+      const monoFont = '"JetBrains Mono", "Noto Sans KR", monospace';
+      const ord = ['1ST', '2ND', '3RD', '4TH'];
+      ctx.textBaseline = 'alphabetic';
+
+      for (let q = 0; q < 4; q++) {
+        const ox = q * PANO.QW;
+
+        // 상단 강조 바
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, ox + pad, 32, 48, 7, 3.5);
+        ctx.fill();
+
+        // Q 라벨
+        ctx.textAlign = 'left';
+        ctx.font = `700 110px ${groFont}`;
+        ctx.fillStyle = accent;
+        ctx.fillText('Q', ox + pad, 146);
+        const qW = ctx.measureText('Q').width;
+        ctx.fillStyle = text;
+        ctx.fillText(String(q + 1), ox + pad + qW + 3, 146);
+        const fullW = ctx.measureText('Q' + (q + 1)).width;
+
+        // 분기 보조 텍스트
+        const sx = ox + pad + fullW + 26;
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillStyle = hexToRgba(text, 0.55);
+        ctx.fillText(`${ord[q]} QUARTER`, sx, 98);
+        ctx.font = `700 32px ${sansFont}`;
+        ctx.fillStyle = text;
+        ctx.fillText(`${getMonthLabel(q * 3)} – ${getMonthLabel(q * 3 + 2)}`, sx, 140);
+
+        // 우측 상단 메타 (Q1: 큰 타이틀 / Q4: 작가명)
+        ctx.textAlign = 'right';
+        const rx = ox + PANO.QW - pad;
+        const titleTxt = state.title || 'ART SUMMARY';
+        if (q === 0) {
+          ctx.font = `700 22px ${monoFont}`;
+          ctx.fillStyle = accent;
+          ctx.fillText(`${state.year} ANNUAL ARCHIVE`, rx, 84);
+          ctx.font = `700 52px ${groFont}`;
+          ctx.fillStyle = text;
+          ctx.fillText(titleTxt, rx, 140, 520);
+        } else {
+          ctx.font = `700 22px ${monoFont}`;
+          ctx.fillStyle = hexToRgba(text, 0.5);
+          ctx.fillText(`${state.year} · ${titleTxt}`, rx, q === 3 && state.author ? 84 : 112, 520);
+          if (q === 3 && state.author) {
+            ctx.font = `700 38px ${groFont}`;
+            ctx.fillStyle = accent;
+            ctx.fillText(state.author, rx, 140, 520);
+          }
+        }
+      }
+
+      // 4) 슬롯 바탕 (그림자 + 빈 슬롯 배경)
+      const slotFill = season ? 'rgba(255,255,255,0.55)' : hexToRgba(text, 0.07);
+      if (gap === 0) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(15,23,42,0.22)';
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetY = 14;
+        ctx.fillStyle = slotFill;
+        ctx.fillRect(0, PANO.SLOT_Y, W, PANO.SLOT_H);
+        ctx.restore();
+      } else {
+        for (let i = 0; i < 12; i++) {
+          const r = panoSlotRect(i);
+          ctx.save();
+          ctx.shadowColor = 'rgba(15,23,42,0.22)';
+          ctx.shadowBlur = 36;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = slotFill;
+          roundRectPath(ctx, r.x, r.y, r.w, r.h, r.r);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 5) 하단 타임라인 (전체를 가로지르는 선 + 월 노드 + 분기 경계 다이아몬드)
+      const ly = PANO.LINE_Y;
+      ctx.strokeStyle = hexToRgba(text, 0.22);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, ly);
+      ctx.lineTo(W, ly);
+      ctx.stroke();
+
+      for (let i = 0; i < 12; i++) {
+        const cx = i * PANO.CELL + PANO.CELL / 2;
+        // 슬롯 → 타임라인 연결선
+        ctx.strokeStyle = hexToRgba(text, 0.16);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, PANO.SLOT_Y + PANO.SLOT_H + 14);
+        ctx.lineTo(cx, ly - 16);
+        ctx.stroke();
+
+        // 월 노드 (이미지가 있으면 채워짐)
+        const filled = !!state.slots[i].img;
+        ctx.beginPath();
+        ctx.arc(cx, ly, 11, 0, Math.PI * 2);
+        if (filled) {
+          ctx.fillStyle = accent;
+          ctx.fill();
+        } else {
+          ctx.fillStyle = season ? '#ffffff' : bg;
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+
+        // 월 라벨
+        ctx.textAlign = 'center';
+        ctx.font = `700 30px ${monoFont}`;
+        ctx.fillStyle = hexToRgba(text, 0.85);
+        ctx.fillText(getMonthLabel(i), cx, ly + 58);
+      }
+
+      // 분기 경계 노드 (잘리는 지점에서 반쪽씩 만나며 이어짐)
+      for (let k = 0; k <= 4; k++) {
+        const x = k * PANO.QW;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(x, ly - 22);
+        ctx.lineTo(x + 22, ly);
+        ctx.lineTo(x, ly + 22);
+        ctx.lineTo(x - 22, ly);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    /** 슬롯 하나의 미리보기 DOM (파노라마/스태거 공용). leftPx = 미리보기 컨테이너 기준 x */
+    function panoSlotDOM(i, rc, leftPx, s, ctrlTop) {
+      const { text } = state.colors;
+      const slot = state.slots[i];
+      const hasImg = !!slot.img;
+      const uiW = rc.w * s;
+      const uiH = rc.h * s;
+
+      const imgHTML = hasImg ? `
+        <img src="${slot.src}" alt="${i + 1}월 작품" draggable="false"
+          class="absolute inset-0 w-full h-full object-contain select-none pointer-events-none"
+          style="transform: translate(${slot.panX}%, ${slot.panY}%) scale(${slot.zoom}); transform-origin: center center;">
+      ` : '';
+
+      const placeholder = !hasImg ? `
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center select-none"
+          style="border:1.5px dashed ${hexToRgba(text, 0.35)}; border-radius:${rc.r * s}px; color:${hexToRgba(text, 0.65)}">
+          <span class="text-[11px] font-mono-tech font-bold mb-1">${getMonthLabel(i)}</span>
+          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span class="text-[10px] font-bold leading-tight">클릭 또는 드롭</span>
+        </div>
+      ` : '';
+
+      const controls = hasImg ? `
+        <div class="slot-controls opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute inset-x-1.5 ${ctrlTop ? 'top-1.5' : 'bottom-1.5'} z-20 flex flex-col gap-1 bg-slate-900/80 backdrop-blur-md p-1.5 rounded-lg text-white pointer-events-auto">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] font-mono-tech w-7 text-center">${Math.round(slot.zoom * 100)}%</span>
+            <input type="range" min="1" max="8" step="0.05" value="${slot.zoom}" data-zoom-index="${i}" class="flex-1 h-1.5 cursor-pointer" title="확대/축소">
+          </div>
+          <div class="flex items-center justify-between gap-1 text-[9px] font-bold">
+            <button type="button" data-action="replace" data-index="${i}" class="flex-1 py-1 rounded bg-white/15 hover:bg-white/25 transition">교체</button>
+            <button type="button" data-action="fill" data-index="${i}" class="flex-1 py-1 rounded bg-white/15 hover:bg-white/25 transition" title="빈 곳 없이 꽉 채우기 (일부 잘림)">채우기</button>
+              <button type="button" data-action="reset" data-index="${i}" class="flex-1 py-1 rounded bg-white/15 hover:bg-white/25 transition" title="원본 전체 보기">초기화</button>
+            <button type="button" data-action="delete" data-index="${i}" class="px-2 py-1 rounded bg-rose-500/80 hover:bg-rose-500 transition">삭제</button>
+          </div>
+        </div>
+      ` : '';
+
+      // UI 레이어는 축소 배율의 역수로 되돌려 일반 크기(1css px)로 표시
+      return `
+        <div style="position:absolute; left:${leftPx}px; top:${rc.y}px; width:${rc.w}px; height:${rc.h}px;">
+          <div class="group relative w-full h-full overflow-hidden ${hasImg ? 'slot-has-image' : 'cursor-pointer'}"
+               style="border-radius:${rc.r}px;" data-slot-viewport="${i}">
+            ${imgHTML}
+            <div style="position:absolute; left:0; top:0; width:${uiW}px; height:${uiH}px; transform:scale(${1 / s}); transform-origin:0 0; pointer-events:none;">
+              ${placeholder}${controls}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /** 화면 미리보기 (분기별 DOM + 캔버스 배경, 슬롯은 DOM으로 편집 가능) */
+    function renderPanoramaBoard() {
+      const board = document.getElementById('summary-board');
+      board.style.cssText = '';
+      board.className = 'w-full relative';
+
+      const { text } = state.colors;
+      const wrapW = Math.max(320, document.getElementById('preview-wrapper').clientWidth);
+      const isGrid = state.panoView === 'grid';
+      const qw = isGrid ? Math.floor(wrapW / 2) : 440;
+      const s = qw / PANO.QW;
+      const qh = Math.round(PANO.H * s);
+      const rows = isGrid ? [[0, 1], [2, 3]] : [[0, 1, 2, 3]];
+
+      const quarterHTML = (q) => {
+        let slotsHTML = '';
+        for (let k = 0; k < 3; k++) {
+          const i = q * 3 + k;
+          const rc = panoSlotRect(i);
+          slotsHTML += panoSlotDOM(i, rc, rc.x - q * PANO.QW, s, false);
+        }
+
+        const showSeam = q > 0 && (!isGrid || q % 2 === 1);
+        return `
+          <div class="relative flex-none overflow-hidden" style="width:${qw}px; height:${qh}px;">
+            <div style="position:absolute; left:0; top:0; width:${PANO.QW}px; height:${PANO.H}px; transform:scale(${s}); transform-origin:0 0;">
+              <canvas data-pano-canvas="${q}" width="${PANO.QW / 2}" height="${PANO.H / 2}" style="position:absolute; left:0; top:0; width:${PANO.QW}px; height:${PANO.H}px;"></canvas>
+              ${slotsHTML}
+            </div>
+            ${showSeam ? `<div style="position:absolute; left:0; top:0; bottom:0; border-left:1.5px dashed ${hexToRgba(text, 0.4)}; pointer-events:none; z-index:5;"></div>` : ''}
+          </div>
+        `;
+      };
+
+      const rowsHTML = rows.map((row, ri) => `
+        <div class="flex rounded-xl overflow-hidden shadow-xl" style="width:${row.length * qw}px; ${ri > 0 ? 'margin-top:10px;' : ''}">
+          ${row.map(quarterHTML).join('')}
+        </div>
+      `).join('');
+
+      board.innerHTML = `
+        <div class="${isGrid ? '' : 'overflow-x-auto pb-3'}">${rowsHTML}</div>
+        <p class="mt-3 text-center text-[11px] text-slate-400">
+          ${isGrid ? '2×2 배치 미리보기 (점선 = 이미지가 나뉘는 위치)' : '가로로 스크롤해서 4장이 이어진 모습을 확인하세요 (점선 = 이미지가 나뉘는 위치)'}
+        </p>
+      `;
+
+      // 배경 캔버스 그리기 (분기별로 전체 좌표계를 평행이동)
+      board.querySelectorAll('[data-pano-canvas]').forEach(cv => {
+        const q = Number(cv.dataset.panoCanvas);
+        const ctx = cv.getContext('2d');
+        ctx.save();
+        ctx.scale(0.5, 0.5);
+        ctx.translate(-q * PANO.QW, 0);
+        drawPanoramaBase(ctx, { preview: true });
+        ctx.restore();
+      });
+
+      bindSlotEvents();
+    }
+
+    /**
+     * =================================================================
+     * X 스태거(계단식) 템플릿
+     * - 4장(1080×1440) × 3행 = 12개월. 한 장 = 한 분기, 한 행 = 한 달
+     * - 가로형 일러스트(760×340, 약 2.2:1)가 계단식으로 어긋나게 놓여, 이미지가 나뉘는 경계를 넘어 이어짐
+     *   (1행: 왼쪽 경계 걸침 / 2행: 안쪽 / 3행: 오른쪽 경계 걸침)
+     * =================================================================
+     */
+    const STAG = { QW: PANO.QW, H: PANO.H, BW: 760, BH: 340, ROW_Y: [228, 606, 984], FOOT_Y: 1386 };
+    // 파스텔 톤 (분기별로 서서히 변하는 배경)
+    const STAG_TONES = ['#e6e1ff', '#ffe3ea', '#dff3ec', '#fff0d9'];
+
+    function staggerRect(i) {
+      const q = Math.floor(i / 3), row = i % 3;
+      let rel;
+      // 모든 분기가 동일한 오프셋(행마다 300px씩)을 써서 행·열 여백이 균일함.
+      // 경계 걸침 폭 = 140px (일러스트 폭의 약 18%, 20% 미만)
+      // 1월(첫 장 1행)은 왼쪽 프레임 밖, 12월(마지막 장 3행)은 오른쪽 프레임 밖으로 살짝 나감
+      if (row === 0) rel = -140;       // 왼쪽 경계 걸침
+      else if (row === 1) rel = 160;   // 안쪽
+      else rel = 460;                  // 오른쪽 경계 걸침 (460 + 760 = 1080 + 140)
+      return {
+        x: q * STAG.QW + rel, y: STAG.ROW_Y[row], w: STAG.BW, h: STAG.BH, r: 16,
+        q, row
+      };
+    }
+
+    /** 배경 + 헤더 + 일러스트 프레임 + 하단 타임라인 (이미지/월 뱃지 제외). 전체(4320px) 좌표계 */
+    function drawStaggerBase(ctx) {
+      const W = STAG.QW * 4, H = STAG.H;
+      const { bg, text, accent } = state.colors;
+      const soft = state.panoBg === 'season';
+      const sansFont = '"Noto Sans KR", sans-serif';
+      const groFont = '"Space Grotesk", "Noto Sans KR", sans-serif';
+      const monoFont = '"JetBrains Mono", "Noto Sans KR", monospace';
+
+      // 1) 배경
+      if (soft) {
+        const grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, STAG_TONES[0]);
+        grad.addColorStop(0.125, STAG_TONES[0]);
+        grad.addColorStop(0.375, STAG_TONES[1]);
+        grad.addColorStop(0.625, STAG_TONES[2]);
+        grad.addColorStop(0.875, STAG_TONES[3]);
+        grad.addColorStop(1, STAG_TONES[3]);
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = bg;
+      }
+      ctx.fillRect(0, 0, W, H);
+      if (soft) {
+        const sheen = ctx.createLinearGradient(0, 0, 0, H);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.5)');
+        sheen.addColorStop(0.6, 'rgba(255,255,255,0.08)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0.3)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2) 도트 그리드 (에디토리얼 느낌)
+      ctx.fillStyle = hexToRgba(text, 0.09);
+      for (let x = 30; x < W; x += 60) {
+        for (let y = 30; y < H; y += 60) {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3) 경계를 걸치는 일러스트 주변의 부드러운 글로우 (이어지는 느낌)
+      for (let k = 1; k <= 3; k++) {
+        [STAG.ROW_Y[0], STAG.ROW_Y[2]].forEach(y0 => {
+          const cy = y0 + STAG.BH / 2;
+          const R = 340;
+          const g = ctx.createRadialGradient(k * STAG.QW, cy, 0, k * STAG.QW, cy, R);
+          g.addColorStop(0, hexToRgba(accent, 0.22));
+          g.addColorStop(1, hexToRgba(accent, 0));
+          ctx.fillStyle = g;
+          ctx.fillRect(k * STAG.QW - R, cy - R, R * 2, R * 2);
+        });
+      }
+
+      // 4) 분기별 헤더
+      const pad = 56;
+      const ord = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'];
+      const titleTxt = state.title || 'ART SUMMARY';
+      ctx.textBaseline = 'alphabetic';
+      for (let q = 0; q < 4; q++) {
+        const ox = q * STAG.QW;
+
+        // Q 칩
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, ox + pad, 62, 124, 66, 33);
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.font = `700 40px ${groFont}`;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`Q${q + 1}`, ox + pad + 62, 108);
+
+        // 분기명 + 월 범위
+        ctx.textAlign = 'left';
+        const tx = ox + pad + 124 + 22;
+        ctx.font = `700 20px ${monoFont}`;
+        ctx.fillStyle = hexToRgba(text, 0.5);
+        ctx.fillText(`${ord[q]} QUARTER`, tx, 84);
+        ctx.font = `700 34px ${sansFont}`;
+        ctx.fillStyle = text;
+        ctx.fillText(`${getMonthLabel(q * 3)} – ${getMonthLabel(q * 3 + 2)}`, tx, 122);
+
+        // 우측 메타
+        ctx.textAlign = 'right';
+        const rx = ox + STAG.QW - pad;
+        if (q === 0) {
+          ctx.font = `700 20px ${monoFont}`;
+          ctx.fillStyle = accent;
+          ctx.fillText(`${state.year} ANNUAL ARCHIVE`, rx, 84, 480);
+          ctx.font = `700 48px ${groFont}`;
+          ctx.fillStyle = text;
+          ctx.fillText(titleTxt, rx, 130, 480);
+        } else if (q === 3 && state.author) {
+          ctx.font = `700 20px ${monoFont}`;
+          ctx.fillStyle = hexToRgba(text, 0.5);
+          ctx.fillText(`${state.year} · ${titleTxt}`, rx, 84, 480);
+          ctx.font = `700 40px ${groFont}`;
+          ctx.fillStyle = accent;
+          ctx.fillText(state.author, rx, 130, 480);
+        } else {
+          ctx.font = `700 20px ${monoFont}`;
+          ctx.fillStyle = hexToRgba(text, 0.5);
+          ctx.fillText(`${state.year} · ${titleTxt}`, rx, 108, 480);
+        }
+      }
+
+      // 5) 일러스트 프레임 (흰 테두리 + 그림자) + 빈 슬롯 바탕
+      for (let i = 0; i < 12; i++) {
+        const r = staggerRect(i);
+        const fp = 10;
+        ctx.save();
+        ctx.shadowColor = 'rgba(15,23,42,0.20)';
+        ctx.shadowBlur = 36;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, r.x - fp, r.y - fp, r.w + fp * 2, r.h + fp * 2, r.r + fp);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = hexToRgba(text, 0.07);
+        roundRectPath(ctx, r.x, r.y, r.w, r.h, r.r);
+        ctx.fill();
+      }
+
+      // 6) 하단 타임라인 (12개월 점 + 이미지 경계 다이아몬드 + 페이지 표시)
+      const fy = STAG.FOOT_Y;
+      ctx.strokeStyle = hexToRgba(text, 0.22);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, fy);
+      ctx.lineTo(W, fy);
+      ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const cx = i * (STAG.QW / 3) + STAG.QW / 6;
+        ctx.beginPath();
+        ctx.arc(cx, fy, 9, 0, Math.PI * 2);
+        if (state.slots[i].img) {
+          ctx.fillStyle = accent;
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+      }
+      for (let k = 1; k <= 3; k++) {
+        const x = k * STAG.QW;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(x, fy - 18);
+        ctx.lineTo(x + 18, fy);
+        ctx.lineTo(x, fy + 18);
+        ctx.lineTo(x - 18, fy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.textAlign = 'right';
+      ctx.font = `700 18px ${monoFont}`;
+      ctx.fillStyle = hexToRgba(text, 0.45);
+      for (let q = 0; q < 4; q++) {
+        ctx.fillText(`0${q + 1} / 04`, q * STAG.QW + STAG.QW - pad, fy + 36);
+      }
+    }
+
+    /** 이미지 위에 올라가는 월 뱃지: 모든 일러스트의 하단 중앙에 통일 (경계·프레임 밖으로 잘리지 않는 위치) */
+    function drawStaggerOverlay(ctx) {
+      const { accent } = state.colors;
+      const monoFont = '"JetBrains Mono", "Noto Sans KR", monospace';
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < 12; i++) {
+        const r = staggerRect(i);
+        const label = getMonthLabel(i);
+        ctx.font = `700 26px ${monoFont}`;
+        const w = Math.max(96, ctx.measureText(label).width + 48);
+        const h = 44;
+        const x = r.x + r.w / 2 - w / 2;
+        const y = r.y + r.h - h * 0.6;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(15,23,42,0.28)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, x, y, w, h, h / 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        roundRectPath(ctx, x, y, w, h, h / 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, x + w / 2, y + h / 2 + 9);
+      }
+    }
+
+    /** 스태거 화면 미리보기: 4장을 하나로 이어 붙인 한 줄 스트립 (경계를 넘는 일러스트가 끊김 없이 보임) */
+    function renderStaggerBoard() {
+      const board = document.getElementById('summary-board');
+      board.style.cssText = '';
+      board.className = 'w-full relative';
+
+      const { text } = state.colors;
+      const qw = 440;
+      const s = qw / STAG.QW;
+      const W = STAG.QW * 4;
+      const totalW = qw * 4;
+      const totalH = Math.round(STAG.H * s);
+
+      let slotsHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const rc = staggerRect(i);
+        slotsHTML += panoSlotDOM(i, rc, rc.x, s, true);
+      }
+      let seams = '';
+      for (let k = 1; k < 4; k++) {
+        seams += `<div style="position:absolute; left:${k * qw}px; top:0; bottom:0; border-left:1.5px dashed ${hexToRgba(text, 0.45)}; pointer-events:none; z-index:30;"></div>`;
+      }
+
+      board.innerHTML = `
+        <div class="overflow-x-auto pb-3">
+          <div class="relative rounded-xl overflow-hidden shadow-xl" style="width:${totalW}px; height:${totalH}px;">
+            <div style="position:absolute; left:0; top:0; width:${W}px; height:${STAG.H}px; transform:scale(${s}); transform-origin:0 0;">
+              <canvas data-stag-base width="${W / 2}" height="${STAG.H / 2}" style="position:absolute; left:0; top:0; width:${W}px; height:${STAG.H}px;"></canvas>
+              ${slotsHTML}
+              <canvas data-stag-over width="${W / 2}" height="${STAG.H / 2}" style="position:absolute; left:0; top:0; width:${W}px; height:${STAG.H}px; pointer-events:none; z-index:20;"></canvas>
+            </div>
+            ${seams}
+          </div>
+        </div>
+        <p class="mt-3 text-center text-[11px] text-slate-400">
+          가로로 스크롤해서 4장이 이어진 모습을 확인하세요 (점선 = 이미지가 나뉘는 위치, 일러스트가 점선을 넘어 이어집니다)
+        </p>
+      `;
+
+      const bctx = board.querySelector('[data-stag-base]').getContext('2d');
+      bctx.scale(0.5, 0.5);
+      drawStaggerBase(bctx);
+      const octx = board.querySelector('[data-stag-over]').getContext('2d');
+      octx.scale(0.5, 0.5);
+      drawStaggerOverlay(octx);
+
+      bindSlotEvents();
+    }
+
+    /** 폰트 로딩 보장 (캔버스에 한글/웹폰트가 정상 출력되도록) */
+    async function ensureFonts() {
+      try {
+        const sample = 'Q1234 ' + state.title + state.author + state.year +
+          Object.values(LABEL_FORMATS).map(f => f.labels.join('')).join('');
+        await Promise.all([
+          '700 150px "Space Grotesk"',
+          '700 30px "JetBrains Mono"',
+          '700 40px "Noto Sans KR"'
+        ].map(f => document.fonts.load(f, sample)));
+      } catch (e) { /* 폰트 로딩 실패 시 기본 폰트로 진행 */ }
+    }
+
+    /** 전체 파노라마(7680×1080) 렌더링 */
+    async function renderPanoramaFull() {
+      await ensureFonts();
+      const c = document.createElement('canvas');
+      c.width = PANO.QW * 4;
+      c.height = PANO.H;
+      const ctx = c.getContext('2d');
+      const isStag = state.template === 'stagger';
+      if (isStag) drawStaggerBase(ctx); else drawPanoramaBase(ctx, { preview: false });
+
+      const { text } = state.colors;
+      for (let i = 0; i < 12; i++) {
+        const r = isStag ? staggerRect(i) : panoSlotRect(i);
+        const slot = state.slots[i];
+        ctx.save();
+        roundRectPath(ctx, r.x, r.y, r.w, r.h, r.r);
+        ctx.clip();
+        if (slot.img) {
+          drawCoverImage(ctx, slot.img, r.x, r.y, r.w, r.h, slot.zoom, slot.panX, slot.panY);
+        } else {
+          ctx.fillStyle = hexToRgba(text, 0.3);
+          ctx.font = '700 40px "Space Grotesk", "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(getMonthLabel(i), r.x + r.w / 2, r.y + r.h / 2 + 14);
+        }
+        ctx.restore();
+      }
+      if (isStag) drawStaggerOverlay(ctx);
+      return c;
+    }
+
+    function downloadCanvas(canvas, filename) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          if (!blob) { showToast('이미지 생성에 실패했습니다.', 'error'); resolve(); return; }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          resolve();
+        }, 'image/png');
+      });
+    }
+
+    /** mode: 'all'(4장 순차 저장) | 'full'(전체 1장) | 0~3(해당 분기만) */
+    async function exportPanorama(mode) {
+      showToast('이미지를 만드는 중입니다...');
+      const full = await renderPanoramaFull();
+      const base = `그림연말정산_${state.year}_${state.template === 'stagger' ? 'X스태거' : 'X파노라마'}`;
+
+      const cropQuarter = (q) => {
+        const c = document.createElement('canvas');
+        c.width = PANO.QW;
+        c.height = PANO.H;
+        c.getContext('2d').drawImage(full, q * PANO.QW, 0, PANO.QW, PANO.H, 0, 0, PANO.QW, PANO.H);
+        return c;
+      };
+
+      if (mode === 'full') {
+        await downloadCanvas(full, `${base}_전체.png`);
+        showToast('전체 파노라마를 저장했습니다!', 'success');
+      } else if (mode === 'all') {
+        for (let q = 0; q < 4; q++) {
+          await downloadCanvas(cropQuarter(q), `${base}_Q${q + 1}.png`);
+          await sleep(400);
+        }
+        showToast('Q1~Q4 이미지 4장을 저장했습니다! 순서대로 X에 올려주세요.', 'success');
+      } else {
+        await downloadCanvas(cropQuarter(mode), `${base}_Q${mode + 1}.png`);
+        showToast(`Q${mode + 1} 이미지를 저장했습니다!`, 'success');
+      }
+    }
+
+    /**
+     * =================================================================
+     * 초기 이벤트 바인딩 및 실행
+     * =================================================================
+     */
+    function init() {
+      // 파노라마 저장 버튼
+      document.getElementById('btn-pano-all').addEventListener('click', () => exportPanorama('all'));
+      document.getElementById('btn-pano-full').addEventListener('click', () => exportPanorama('full'));
+      document.querySelectorAll('[data-pano-q]').forEach(btn => {
+        btn.addEventListener('click', () => exportPanorama(Number(btn.dataset.panoQ)));
+      });
+
+      // 창 크기 변경 시 파노라마 미리보기 배율 재계산 / 폰트 로딩 후 재렌더
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.template === 'panorama' || state.template === 'stagger') renderBoard();
+        }, 150);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { if (state.template === 'panorama' || state.template === 'stagger') renderBoard(); });
+      }
+
+      // 텍스트 입력 바인딩
+      document.getElementById('input-year').addEventListener('input', (e) => {
+        state.year = e.target.value;
+        renderBoard();
+      });
+      document.getElementById('input-title').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        renderBoard();
+      });
+      document.getElementById('input-author').addEventListener('input', (e) => {
+        state.author = e.target.value;
+        renderBoard();
+      });
+
+      // 색상 피커 바인딩
+      ['bg', 'text', 'accent'].forEach(key => {
+        document.getElementById(`color-${key}`).addEventListener('input', (e) => {
+          state.colors[key] = e.target.value;
+          renderBoard();
+        });
+      });
+
+      // 템플릿 기본색 복원
+      document.getElementById('btn-reset-colors').addEventListener('click', () => {
+        const tpl = TEMPLATES[state.template];
+        state.colors = { bg: tpl.bg, text: tpl.text, accent: tpl.accent };
+        syncColorPickers();
+        renderBoard();
+        showToast('템플릿 기본 색상으로 복원되었습니다.');
+      });
+
+      // 샘플 채우기 / 전체 비우기
+      document.getElementById('btn-fill-samples').addEventListener('click', fillWithSamples);
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        state.slots = Array.from({ length: 12 }, () => ({
+          img: null, src: null, zoom: 1, panX: 0, panY: 0
+        }));
+        renderBoard();
+        updateCounter();
+        showToast('모든 슬롯을 비웠습니다.');
+      });
+
+      // 파일 인풋 변경 이벤트
+      document.getElementById('hidden-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file && activeUploadIndex !== null) {
+          loadImageToSlot(activeUploadIndex, file);
+        }
+        e.target.value = '';
+      });
+
+      // PNG 다운로드
+      document.getElementById('btn-export-png').addEventListener('click', exportToPNG);
+
+      // 초기 렌더링
+      syncColorPickers();
+      renderControls();
+      renderBoard();
+      updateCounter();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
